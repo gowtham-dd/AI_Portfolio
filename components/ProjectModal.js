@@ -1,125 +1,105 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import { ProjectMedia } from '@/components/ProjectCard';
+import Icon, { GitHubMark } from '@/components/Icons';
 
 export default function ProjectModal({ project, onClose }) {
-  if (!project) return null;
+  useEffect(() => {
+    if (!project) return;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [project, onClose]);
 
-  const tagColors = {
-    'Agentic AI': '',
-    'NLP + Security': 'tag-orange',
-    'Generative AI': 'tag-purple',
-    'Computer Vision': 'tag-green',
-    'Community': 'tag-green'
-  };
-  const colorClass = tagColors[project.category] || '';
+  if (!project) return null;
+  const steps = project.architecture ? project.architecture.split(/→|->/).map((s) => s.trim()).filter(Boolean) : null;
+  const pipelineTitle = steps && project.architecture.includes(':') ? project.architecture.split(':')[0] : null;
+  const pipelineSteps = steps && pipelineTitle ? project.architecture.split(':').slice(1).join(':').split(/→|->/).map((s) => s.trim()) : steps;
 
   return (
-    <div
-      className="project-modal-backdrop active"
-      onClick={(e) => {
-        if (e.target.classList.contains('project-modal-backdrop')) onClose();
-      }}
-    >
-      <div className="project-modal-container" tabIndex={0}>
-        <button className="project-modal-close-btn" onClick={onClose} aria-label="Close modal">
-          ×
-        </button>
-
-        {/* Left Sidebar */}
-        <div className="project-modal-sidebar">
-          {project.image ? (
-            <div style={{ width: '100%', height: '160px', borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px solid var(--border)' }}>
-              <img src={project.image} alt={project.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </div>
-          ) : (
-            <div
-              style={{
-                width: '100%',
-                height: '160px',
-                borderRadius: 'var(--radius-sm)',
-                background: 'linear-gradient(135deg, rgba(0,212,255,0.1), rgba(168,85,247,0.1))',
-                border: '1px solid var(--border)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '40px'
-              }}
-            >
-              🤖
-            </div>
-          )}
-          <div>
-            <span className={`tag ${colorClass}`} style={{ marginBottom: '10px' }}>
-              {project.category}
-            </span>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: 800, lineHeight: 1.2, marginTop: '6px', color: 'var(--text)' }}>
-              {project.title}
-            </h2>
-            <p style={{ fontSize: '13.5px', color: 'var(--text-dim)', marginTop: '6px', lineHeight: 1.5 }}>
-              {project.subtitle}
-            </p>
-          </div>
-
-          <div>
-            <h4 style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '10px' }}>
-              Tech Stack
-            </h4>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {(project.tech_stack || project.tags).map((ts, idx) => (
-                <span key={idx} className="tag" style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(255,255,255,0.02)', color: 'var(--text-dim)' }}>
-                  {ts}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ marginTop: 'auto', paddingTop: '20px', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-              <span>Project Year:</span>
-              <span style={{ color: 'var(--text-dim)' }}>{project.year}</span>
-            </div>
-            <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ justifyContent: 'center', width: '100%', textDecoration: 'none' }}>
-              GitHub Repository ↗
-            </a>
-          </div>
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal="true" aria-label={project.title}>
+      <div className="modal">
+        <div className="modal-close-wrap">
+          <button className="modal-close" onClick={onClose} aria-label="Close"><Icon name="close" size={18} /></button>
+        </div>
+        <div className="modal-hero">
+          <ProjectMedia project={project} />
         </div>
 
-        {/* Right Main Content */}
-        <div className="project-modal-main">
+        <div className="modal-content">
           <div>
-            <h4 style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--accent-2)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '8px' }}>
-              Project Architecture
-            </h4>
-            <p style={{ fontSize: '14.5px', color: 'var(--text-dim)', lineHeight: 1.7 }}>
-              {project.description}
-            </p>
-            {project.architecture && (
-              <div style={{ marginTop: '16px', padding: '16px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--accent)', lineHeight: 1.5 }}>
-                📐 <strong>Pipeline Flow:</strong>
-                <br />
-                {project.architecture}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <span className="tag chip-accent">{project.category}</span>
+              <span className="tag">{project.year}</span>
+              {project.demo && <span className="tag tag-green">Live</span>}
+            </div>
+            <h2>{project.title}</h2>
+            <p className="modal-sub">{project.subtitle}</p>
+            <p style={{ color: 'var(--text-dim)', fontSize: 15.5, lineHeight: 1.8 }}>{project.description}</p>
+
+            {project.impact && (
+              <div className="case-impact">
+                <Icon name="bulb" size={18} />
+                <span>{project.impact}</span>
               </div>
+            )}
+
+            {pipelineSteps && (
+              <>
+                <div className="modal-h">{pipelineTitle || 'Architecture'}</div>
+                <div className="pipeline" style={{ marginTop: 0 }}>
+                  {pipelineSteps.map((s, i) => (
+                    <span key={i} style={{ display: 'contents' }}>
+                      <span className="node">{s}</span>
+                      {i < pipelineSteps.length - 1 && <span className="sep">→</span>}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {project.playground && (
+              <>
+                <div className="modal-h" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span className="live-dot" style={{ background: 'var(--green)' }} /> Interactive lab
+                </div>
+                <div className="lab-dark modal-playground">
+                  <InteractivePlayground playgroundType={project.playground} demoUrl={project.demo} />
+                </div>
+              </>
             )}
           </div>
 
-          {project.playground ? (
-            <div style={{ marginTop: '10px' }}>
-              <h4 style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--green)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="live-dot" style={{ background: 'var(--green)' }}></span> Interactive Lab Playground
-              </h4>
-              <InteractivePlayground playgroundType={project.playground} demoUrl={project.demo} />
+          <aside className="modal-side">
+            <div className="card">
+              <div className="modal-h" style={{ marginTop: 0 }}>Tech stack</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {(project.tech_stack || project.tags).map((t) => (
+                  <span key={t} className="tag">{t}</span>
+                ))}
+              </div>
             </div>
-          ) : (
-            <div style={{ marginTop: '10px', padding: '24px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', textAlign: 'center', background: 'rgba(255, 255, 255, 0.01)' }}>
-              <div style={{ fontSize: '32px', marginBottom: '12px' }}>🌟</div>
-              <h5 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', fontWeight: 700, marginBottom: '6px', color: 'var(--text)' }}>
-                Production Architecture Ready
-              </h5>
-              <p style={{ fontSize: '13px', color: 'var(--text-dim)', lineHeight: 1.6, maxWidth: '440px', margin: '0 auto' }}>
-                This project is optimized with full backend integration. View the complete codebase on GitHub to see the MLOps pipelines and training loops.
-              </p>
+            <div className="card">
+              <div className="kv"><span>Year</span><span>{project.year}</span></div>
+              <div className="kv"><span>Domain</span><span>{project.category}</span></div>
+              <div className="kv"><span>Status</span><span>{project.demo ? 'Deployed' : 'Open source'}</span></div>
             </div>
-          )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {project.demo && (
+                <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn btn-accent" style={{ width: '100%' }}>
+                  {project.id === 'pr-reviewer' ? 'Install the GitHub App' : 'Open live demo'} <Icon name="arrowUpRight" size={16} />
+                </a>
+              )}
+              <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ width: '100%' }}>
+                <GitHubMark /> View source <Icon name="arrowUpRight" size={16} />
+              </a>
+            </div>
+          </aside>
         </div>
       </div>
     </div>
@@ -131,7 +111,7 @@ function InteractivePlayground({ playgroundType, demoUrl }) {
   if (playgroundType === 'pr-reviewer') {
     return (
       <div style={{ background: '#050810', border: '1px solid var(--border)', borderRadius: '8px', padding: '32px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.4)' }}>
-        <div style={{ fontSize: '48px' }}>🤖</div>
+        <div style={{ color: 'var(--accent)' }}><Icon name="agents" size={44} stroke={1.5} /></div>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text)' }}>
           PR Reviewer GitHub App
         </div>
@@ -139,7 +119,7 @@ function InteractivePlayground({ playgroundType, demoUrl }) {
           This autonomous AI agent runs directly on your GitHub repositories. It automatically intercepts pull requests, reviews code diffs for bugs, tests your application, and applies fixes to your CI/CD pipelines. Install the official GitHub App directly on your account to try it!
         </p>
         <a href={demoUrl || "https://github.com/apps/pullrequest-reviwer"} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ textDecoration: 'none', padding: '10px 24px', background: 'var(--accent)', color: '#000', fontWeight: 700, borderRadius: '6px', fontSize: '13.5px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          Install GitHub App ↗
+          Install GitHub App
         </a>
       </div>
     );
@@ -178,11 +158,6 @@ function InteractivePlayground({ playgroundType, demoUrl }) {
   // CodeCure AI Playground
   if (playgroundType === 'codecure') {
     return <CodeCureLab />;
-  }
-
-  // Literate Spork Playground
-  if (playgroundType === 'spork') {
-    return <SporkLab />;
   }
 
   // DNASeq Playground
@@ -728,7 +703,7 @@ function CodeCureLab() {
 
   return (
     <div>
-      <div style={{ marginBottom: '12px', display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ marginBottom: '12px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: '12.5px', fontFamily: 'var(--font-mono)', color: 'var(--text-dim)' }}>Compound:</span>
         <select value={compound} onChange={(e) => setCompound(e.target.value)} style={{ background: '#0a0a0a', border: '1px solid var(--border)', color: 'var(--text)', padding: '6px', borderRadius: '4px', fontFamily: 'var(--font-mono)', fontSize: '12px', outline: 'none', flexGrow: 1, maxWidth: '200px' }}>
           <option value="chlorobenzene">Chlorobenzene derivative (Toxic)</option>
@@ -769,72 +744,6 @@ function CodeCureLab() {
           <div>&gt; Chemistry explainability lab online. Select molecular structure and click 'Inference & SHAP'.</div>
         ) : (
           logs.map((l, idx) => <div key={idx} style={{ color: 'var(--accent)' }}>&gt; {l}</div>)
-        )}
-      </div>
-    </div>
-  );
-}
-
-function SporkLab() {
-  const [submission, setSubmission] = useState('data_prep');
-  const [status, setStatus] = useState({ text: 'AWAITING', color: 'var(--text-muted)' });
-  const [logs, setLogs] = useState([]);
-  const [running, setRunning] = useState(false);
-
-  const checkPR = () => {
-    setRunning(true);
-    setStatus({ text: 'RUNNING', color: 'var(--yellow)' });
-    setLogs(['GitHub webhook intercepted. Ingesting student pull request...', 'Running CI/CD Pipeline (GitHub Actions)...', '$ pytest tests/ --verbose']);
-
-    setTimeout(() => {
-      if (submission === 'data_prep') {
-        setStatus({ text: 'PASSED', color: 'var(--green)' });
-        setLogs((prev) => [
-          ...prev,
-          'pytest: 14 passed in 0.88s. All unit tests successfully cleared.',
-          '$ flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics',
-          'Linter check: 0 errors detected.',
-          'Pull Request validation check: PASSED. Automatically merged into main! ✓'
-        ]);
-      } else {
-        setStatus({ text: 'FAILED', color: 'var(--red)' });
-        setLogs((prev) => [
-          ...prev,
-          'pytest: FAILED. 3 tests failed inside tests/test_models.py.',
-          '$ flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics',
-          'Linter error (Line 42): IndentationError: unexpected indent',
-          'Pull Request blocked. Review requested from community mentors! ✗'
-        ]);
-      }
-      setRunning(false);
-    }, 1800);
-  };
-
-  return (
-    <div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '14px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '12.5px', fontFamily: 'var(--font-mono)', color: 'var(--text-dim)' }}>Select Student Submission:</span>
-          <select value={submission} onChange={(e) => setSubmission(e.target.value)} style={{ background: '#0a0a0a', border: '1px solid var(--border)', color: 'var(--text)', padding: '6px', borderRadius: '4px', fontFamily: 'var(--font-mono)', fontSize: '12px', outline: 'none' }}>
-            <option value="data_prep">Lab 3: GenAI Data Parser (Approved Route)</option>
-            <option value="deep_learning">Lab 7: Fine-Tuning Script (Failure Route)</option>
-          </select>
-          <button disabled={running} onClick={checkPR} className="btn btn-primary" style={{ padding: '6px 16px', fontSize: '11.5px', marginTop: '4px', justifyContent: 'center' }}>
-            Simulate PR Check
-          </button>
-        </div>
-        <div style={{ background: '#0a0a0a', border: '1px solid var(--border)', borderRadius: '6px', padding: '12px', fontFamily: 'var(--font-mono)', fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <div style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)', paddingBottom: '4px', marginBottom: '4px' }}>COLLABORATION SYSTEM</div>
-          <div style={{ display: 'flex', justifyBetween: 'space-between' }}><span>Active Learners:</span><span style={{ color: 'var(--accent)', fontWeight: 700 }}>52 Students</span></div>
-          <div style={{ display: 'flex', justifyBetween: 'space-between' }}><span>Merged Projects:</span><span style={{ color: 'var(--green)', fontWeight: 700 }}>24 Repos</span></div>
-          <div style={{ display: 'flex', justifyBetween: 'space-between' }}><span>CI/CD Linter:</span><span style={{ color: status.color, fontWeight: 700 }}>{status.text}</span></div>
-        </div>
-      </div>
-      <div className="playground-console" style={{ height: '120px' }}>
-        {logs.length === 0 ? (
-          <div>&gt; Community CI/CD linter daemon online. Choose a student's PR submission and execute checks.</div>
-        ) : (
-          logs.map((l, idx) => <div key={idx} style={{ color: l.includes('PASSED') || l.includes('✓') ? 'var(--green)' : l.includes('FAILED') || l.includes('✗') ? 'var(--red)' : 'var(--text-dim)' }}>&gt; {l}</div>)
         )}
       </div>
     </div>

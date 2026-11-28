@@ -1,0 +1,406 @@
+/* ════════════════════════════════════════════════════════════════
+   WORK / PROJECTS PAGE — Light-Theme 3D Scroll Cube + Clarity Cards
+   Matches the portfolio's light editorial design system (#f7f7f4).
+   ════════════════════════════════════════════════════════════════ */
+
+.work-head {
+  padding: clamp(104px, 12vw, 138px) 0 clamp(28px, 4vw, 44px);
+}
+
+.work-head .h-display {
+  margin-top: 10px;
+}
+
+.work-head .lead {
+  margin-top: 14px;
+  max-width: 58ch;
+}
+
+.work-shell {
+  padding-bottom: clamp(72px, 10vw, 120px);
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) 1fr;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
+}
+
+/* ─── Sticky Background-Free 3D Morphing Column ──────────────── */
+.work-parallax-col {
+  position: sticky;
+  top: 96px;
+}
+
+.wm-wrap {
+  position: relative;
+  background: transparent;
+}
+
+.wm-ghost {
+  position: absolute;
+  top: -18px;
+  left: -6px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(110px, 12vw, 152px);
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(79, 70, 229, 0.14);
+  pointer-events: none;
+  user-select: none;
+  transition: transform 0.2s ease-out;
+}
+
+.wm-stage {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  background: transparent;
+}
+
+.wm-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ─── Controls & Sound Toggle ────────────────────────────────── */
+.wc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wp-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.wp-tab:hover {
+  color: var(--text);
+}
+
+.wp-tab.active {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: #d6daff;
+}
+
+.wp-tab-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.wc-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.wc-sound.on {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.wc-sound-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.wc-sound-bars i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: height 0.2s;
+}
+
+.wc-sound.on .wc-sound-bars i:nth-child(1) { animation: wcBar 0.8s ease-in-out infinite alternate; }
+.wc-sound.on .wc-sound-bars i:nth-child(2) { animation: wcBar 0.8s ease-in-out 0.2s infinite alternate; }
+.wc-sound.on .wc-sound-bars i:nth-child(3) { animation: wcBar 0.8s ease-in-out 0.4s infinite alternate; }
+
+@keyframes wcBar {
+  from { height: 3px; }
+  to { height: 11px; }
+}
+
+.wp-readout {
+  padding-top: 12px;
+}
+
+.wp-readout-k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.wp-readout-v {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15.5px;
+  color: var(--text);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Scrollable Modules Column ──────────────────────────────── */
+.work-modules {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 8vw, 96px);
+}
+
+.mod-section {
+  scroll-margin-top: 108px;
+  padding-top: 8px;
+}
+
+.mod-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mod-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.mod-section.is-active .mod-kicker {
+  color: var(--accent);
+}
+
+.mod-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.mod-section.is-active .mod-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+}
+
+.mod-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.mod-sub {
+  font-size: 14.5px;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+.mod-count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  white-space: nowrap;
+}
+
+/* ─── Picture-Perfect Clarity Project Cards ──────────────────── */
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.mini-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease), border-color 0.25s, box-shadow 0.35s;
+}
+
+.mini-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.mini-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.mini-media img,
+.mini-media .cover-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
+
+.mini-card:hover .mini-media img {
+  transform: scale(1.04);
+}
+
+.mini-year {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text);
+  border: 1px solid rgba(14, 17, 22, 0.08);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.mini-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.mini-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.mini-sub {
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin-top: 5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mini-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  background: var(--bg-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.mini-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .work-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .work-parallax-col {
+    position: relative;
+    top: 0;
+    max-width: 400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .wc-scene {
+    --size: 200px;
+    --half: 100px;
+    height: 280px;
+  }
+}
+
+@media (max-width: 600px) {
+  .mini-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wc-bar {
+    flex-wrap: wrap;
+  }
+}

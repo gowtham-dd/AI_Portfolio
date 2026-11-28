@@ -1,37 +1,40 @@
 import './globals.css';
+import './story.css';
+import './fx.css';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import Cursor from '@/components/Cursor';
+import RevealObserver from '@/components/RevealObserver';
+import ScrollFX from '@/components/ScrollFX';
 
 export const metadata = {
   title: 'Gowtham D — AI Engineer',
-  description: 'AI Engineer building Agentic AI systems, MLOps pipelines, and production-grade intelligent experiences.',
-  keywords: ['AI Engineer', 'Agentic AI', 'LangGraph', 'MLOps', 'Gowtham D', 'FastAPI', 'Next.js'],
+  description: 'AI Engineer building agentic AI systems, LLM applications and production-grade ML — LangGraph, RAG, computer vision and MLOps.',
+  keywords: ['AI Engineer', 'Agentic AI', 'LangGraph', 'RAG', 'MLOps', 'Gowtham D', 'FastAPI', 'Next.js'],
   authors: [{ name: 'Gowtham D' }],
+};
+
+export const viewport = {
+  themeColor: '#f7f7f4',
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-                if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-              })();
-            `,
-          }}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
         />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" />
       </head>
       <body>
+        <div className="page-bg" aria-hidden="true" />
         <Nav />
-        <Cursor />
-        <div className="grid-bg"></div>
         {children}
         <Footer />
+        <RevealObserver />
+        <ScrollFX />
       </body>
     </html>
   );

@@ -1,107 +1,229 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import portfolioData from '@/data/portfolio.json';
+import WorkMorph from '@/components/WorkMorph';
+import { sound } from '@/components/SoundEngine';
+import { ProjectMedia } from '@/components/ProjectCard';
 import ProjectModal from '@/components/ProjectModal';
+import Icon, { GitHubMark } from '@/components/Icons';
+import './projects.css';
+
+const VISION_IDS = ['gramai', 'weapon-detection', 'pothole', 'polyps'];
+const VOICE_IDS = ['fhirflow', 'workverse'];
 
 export default function ProjectsPage() {
-  const [filter, setFilter] = useState('all');
+  const { projects, personal } = portfolioData;
+  const [activeModule, setActiveModule] = useState('vision');
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [muted, setMuted] = useState(false);
+  const sectionRefs = useRef({});
+  const modulesWrapRef = useRef(null);
+  const prevModuleRef = useRef('vision');
 
-  const categories = [
-    { label: 'All', key: 'all' },
-    { label: 'Agentic AI', key: 'Agentic AI' },
-    { label: 'NLP', key: 'NLP + Security' },
-    { label: 'GenAI', key: 'Generative AI' },
-    { label: 'Computer Vision', key: 'Computer Vision' },
-    { label: 'ML & DL', key: 'ML & DL' },
-    { label: 'Community', key: 'Community' },
+  const visionProjects = VISION_IDS.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
+  const voiceProjects = VOICE_IDS.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
+  const brainProjects = projects.filter((p) => !VISION_IDS.includes(p.id) && !VOICE_IDS.includes(p.id));
+
+  const sections = [
+    {
+      id: 'vision',
+      num: '01',
+      title: 'Vision',
+      serif: 'systems',
+      subtitle: 'Optical perception, segmentation, and real-time spatial intelligence.',
+      items: visionProjects,
+    },
+    {
+      id: 'voice',
+      num: '02',
+      title: 'Voice',
+      serif: 'interaction',
+      subtitle: 'Natural, context-aware speech intake and real-time voice agents.',
+      items: voiceProjects,
+    },
+    {
+      id: 'brain',
+      num: '03',
+      title: 'Brain',
+      serif: 'agents',
+      subtitle: 'Autonomous multi-agent orchestration, reasoning, and ML pipelines.',
+      items: brainProjects,
+    },
   ];
 
-  const filteredProjects = filter === 'all' ? portfolioData.projects : portfolioData.projects.filter((p) => p.category === filter);
+  // Unlock audio on first pointer/key interaction
+  useEffect(() => {
+    const unlock = () => sound.ensure();
+    window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  useEffect(() => {
+    const els = Object.values(sectionRefs.current).filter(Boolean);
+    if (!els.length) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            const mod = en.target.dataset.module;
+            if (mod && mod !== prevModuleRef.current) {
+              prevModuleRef.current = mod;
+              setActiveModule(mod);
+              sound.tick();
+            }
+          }
+        });
+      },
+      { rootMargin: '-30% 0px -45% 0px', threshold: 0 }
+    );
+
+    els.forEach((el) => io.observe(el));
+
+    const onScroll = () => {
+      const wrap = modulesWrapRef.current;
+      if (!wrap) return;
+      const r = wrap.getBoundingClientRect();
+      const total = Math.max(1, r.height - window.innerHeight * 0.65);
+      const prog = Math.min(1, Math.max(0, (window.innerHeight * 0.25 - r.top) / total));
+      setScrollProgress(prog);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  const scrollToModule = (mod) => {
+    prevModuleRef.current = mod;
+    setActiveModule(mod);
+    sound.tick();
+    sectionRefs.current[mod]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    sound.muted = next;
+    setMuted(next);
+    if (!next) sound.tick();
+  };
+
+  const openProject = (p) => {
+    sound.open();
+    setSelectedProject(p);
+  };
 
   return (
     <main>
-      <section className="section" style={{ paddingTop: '140px' }}>
-        <div className="section-label">Portfolio</div>
-        <h1 className="section-title">All Projects</h1>
-        <p style={{ color: 'var(--text-dim)', fontSize: '16px', marginBottom: '48px', maxWidth: '600px', lineHeight: 1.8 }}>
-          From agentic AI pipelines to computer vision systems — every project here is a real, shipped solution built to solve actual problems.
-        </p>
-
-        {/* Filter Tabs */}
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '40px' }}>
-          {categories.map((cat) => (
-            <button
-              key={cat.key}
-              className={`btn ${filter === cat.key ? 'btn-primary' : 'btn-outline'} filter-btn`}
-              onClick={() => setFilter(cat.key)}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Projects Grid */}
-        <div className="project-grid">
-          {filteredProjects.map((p) => (
-            <div key={p.id} className="card project-card" onClick={() => setSelectedProject(p)}>
-              {p.image && (
-                <div className="project-card-image-wrapper" style={{ position: 'relative', width: '100%', height: '190px', overflow: 'hidden', borderBottom: '1px solid var(--border)' }}>
-                  <img src={p.image} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} className="proj-img" />
-                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent, rgba(10,10,10,0.85))' }}></div>
-                </div>
-              )}
-              <div className="project-card-content" style={{ padding: '24px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                <div className="category-tag" style={{ color: p.color, marginBottom: '10px' }}>
-                  {p.category}
-                </div>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, marginBottom: '6px' }}>{p.title}</h3>
-                <div className="subtitle" style={{ fontSize: '13px', color: 'var(--text-dim)', marginBottom: '12px' }}>
-                  {p.subtitle}
-                </div>
-                <div className="description" style={{ fontSize: '13px', color: 'var(--text-dim)', lineHeight: 1.7, marginBottom: '16px' }}>
-                  {p.description}
-                </div>
-                <div className="tags" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: 'auto', marginBottom: '16px' }}>
-                  {p.tags.slice(0, 5).map((t, idx) => (
-                    <span key={idx} className="tag">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="impact" style={{ padding: '10px 14px', background: 'rgba(245,187,61,0.05)', border: '1px solid rgba(245,187,61,0.15)', borderRadius: 'var(--radius-sm)', fontSize: '12.5px', color: 'var(--text-dim)', fontStyle: 'italic', marginBottom: '20px' }}>
-                  💡 {p.impact}
-                </div>
-                <div className="card-footer" style={{ marginTop: 'auto', paddingTop: '16px', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                  <span className="year" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-                    {p.year}
-                  </span>
-                  <div className="links" style={{ display: 'flex', gap: '10px' }}>
-                    <a href={p.github} target="_blank" rel="noopener noreferrer" className="link-btn" onClick={(e) => e.stopPropagation()} style={{ textDecoration: 'none' }}>
-                      GitHub ↗
-                    </a>
-                    {p.id === 'pr-reviewer' ? (
-                      <a href={p.demo} target="_blank" rel="noopener noreferrer" className="link-btn btn-playground" onClick={(e) => e.stopPropagation()} style={{ textDecoration: 'none', background: 'var(--accent)', color: '#000', borderColor: 'var(--accent)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                        Try Lab ↗
-                      </a>
-                    ) : p.playground ? (
-                      <button className="link-btn btn-playground" style={{ background: 'var(--accent)', color: '#000', borderColor: 'var(--accent)', fontWeight: 700 }}>
-                        Try Lab
-                      </button>
-                    ) : (
-                      <button className="link-btn btn-playground" style={{ background: 'transparent', color: 'var(--text)', borderColor: 'var(--border)' }}>
-                        Details
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
+      <section className="work-head">
+        <div className="container hero-in">
+          <div className="eyebrow">Work · {projects.length} systems</div>
+          <h1 className="h-display">
+            Inside the <span className="serif grad-text">architecture</span>
+          </h1>
+          <p className="lead">
+            Scroll through Vision, Voice, and Brain — click any card to inspect the full build.
+          </p>
         </div>
       </section>
 
-      {selectedProject && <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
+      <section className="work-shell">
+        <div className="container work-grid">
+          <aside className="work-parallax-col">
+            <WorkMorph
+              activeModule={activeModule}
+              scrollProgress={scrollProgress}
+              muted={muted}
+              onToggleMute={toggleMute}
+              onSelectModule={scrollToModule}
+            />
+          </aside>
+
+          <div className="work-modules" ref={modulesWrapRef}>
+            {sections.map((sec) => (
+              <section
+                key={sec.id}
+                ref={(el) => {
+                  sectionRefs.current[sec.id] = el;
+                }}
+                data-module={sec.id}
+                className={`mod-section ${activeModule === sec.id ? 'is-active' : ''}`}
+              >
+                <div className="mod-head">
+                  <div>
+                    <div className="mod-kicker">
+                      <span className="mod-dot" aria-hidden="true" />
+                      Subsystem {sec.num}
+                    </div>
+                    <h2 className="mod-title">
+                      {sec.title} <span className="serif">{sec.serif}</span>
+                    </h2>
+                    <p className="mod-sub">{sec.subtitle}</p>
+                  </div>
+                  <span className="mod-count">{sec.items.length} projects</span>
+                </div>
+
+                <div className="mini-grid">
+                  {sec.items.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="mini-card"
+                      onMouseEnter={() => sound.hover()}
+                      onClick={() => openProject(p)}
+                    >
+                      <div className="mini-media">
+                        <ProjectMedia project={p} />
+                        <span className="mini-year">{p.year}</span>
+                      </div>
+                      <div className="mini-body">
+                        <h3 className="mini-title">{p.title}</h3>
+                        <p className="mini-sub">{p.subtitle}</p>
+                        <div className="mini-foot">
+                          <div className="mini-tags">
+                            {(p.tech_stack || p.tags || []).slice(0, 2).map((t) => (
+                              <span key={t} className="mini-tag">
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                          <span className="mini-open">
+                            Open <Icon name="arrowRight" size={13} />
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            <div>
+              <a
+                href={personal.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-arrow"
+              >
+                <GitHubMark size={14} /> {personal.stats.github_repos}+ repositories on GitHub{' '}
+                <Icon name="arrowUpRight" size={14} />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {selectedProject && (
+        <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      )}
     </main>
   );
 }

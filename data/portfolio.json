@@ -19,9 +19,7 @@
     },
     "stats": {
       "students_mentored": 50,
-      "projects_shipped": 12,
-      "hackathon_wins": 3,
-      "github_repos": 77
+      "github_repos": 85
     }
   },
   "skills": {
@@ -78,6 +76,79 @@
   },
   "projects": [
     {
+      "id": "workverse",
+      "title": "Workverse",
+      "subtitle": "AI Workforce Platform — one sentence in, a team of AI workers out",
+      "year": 2026,
+      "category": "Agentic AI",
+      "tags": [
+        "Multi-Agent",
+        "Workflow Canvas",
+        "FastAPI",
+        "MongoDB",
+        "Indic Voice"
+      ],
+      "description": "Converts plain-language business requirements into a generated team of narrow AI workers — a Manager Router plus specialist agents. Includes an n8n-style visual workflow editor with MongoDB, pgvector, Redis, Pinecone and LLM nodes, a step-by-step execution trace, Indic voice intake with code-switching, and a human-handoff escalation inbox.",
+      "impact": "Describe a job — even by voice in Tamil or Hindi — and get a working, inspectable AI team",
+      "tech_stack": [
+        "Next.js",
+        "TypeScript",
+        "FastAPI",
+        "MongoDB",
+        "pgvector",
+        "Groq",
+        "Claude",
+        "NVIDIA NIM"
+      ],
+      "github": "https://github.com/gowtham-dd/Build-Fast-with-AI",
+      "demo": "https://build-fast-with-ai.vercel.app",
+      "featured": true,
+      "architecture": "Plain-language requirement → Manager router → Specialist workers → Tool & DB nodes → Execution trace → Human handoff",
+      "image": "/static/assets/images/workverse.webp",
+      "playground": null,
+      "mission": 1,
+      "problem": "Automating a business process today means hand-building agent workflows — slow, and out of reach for anyone who isn't an engineer.",
+      "approach": "Describe the job in plain language, even by voice in Indic languages. A Manager Router agent generates a team of narrow specialist workers, wired on an n8n-style canvas to MongoDB, pgvector and LLM nodes — with a human-handoff inbox for anything the agents shouldn't decide alone.",
+      "result": "A generated AI workforce you can inspect, test step by step and run — live on Vercel."
+    },
+    {
+      "id": "fintechos",
+      "title": "FinTech Agent OS",
+      "subtitle": "Quantitative Multi-Asset Intelligence & Overfitting Audit Platform",
+      "year": 2026,
+      "category": "Agentic AI",
+      "tags": [
+        "Agent Swarm",
+        "FastAPI",
+        "Next.js",
+        "Quant Finance",
+        "WebSockets"
+      ],
+      "description": "A quantitative finance operating system that turns natural-language strategy ideas into rigorously audited backtests. A 10-node agentic validation workflow with a cryptographic 30% holdout vault and a SHA-256 write-ahead audit ledger eliminates data snooping and backtest overfitting before any strategy goes live.",
+      "impact": "Acts as an impartial scientific judge for trading strategies — live on Vercel + Render",
+      "tech_stack": [
+        "Multi-Agent Workflow",
+        "FastAPI",
+        "WebSockets",
+        "Next.js",
+        "TypeScript",
+        "SHA-256 Ledger",
+        "Render",
+        "Vercel"
+      ],
+      "github": "https://github.com/gowtham-dd/FinTechOS",
+      "demo": null,
+      "featured": true,
+      "architecture": "NL Strategy → Strategy Compiler → Backtest Engine → Holdout Vault → Overfitting Auditor → Audit Ledger → Verdict",
+      "color": "#4f46e5",
+      "image": "/static/assets/images/fintechos.webp",
+      "playground": null,
+      "mission": 3,
+      "problem": "Over 90% of backtested trading strategies fail live — they are tuned to past noise through data snooping and overfitting.",
+      "approach": "A 10-node agentic validation workflow compiles a natural-language strategy, backtests it, and only then unseals a cryptographic 30% holdout vault. Every trial is hashed into a SHA-256 audit ledger.",
+      "result": "An impartial judge that audits a strategy before any capital is at risk."
+    },
+    {
       "id": "fhirflow",
       "title": "FHIRFlow",
       "subtitle": "Healthcare Claims Multi-Agent System",
@@ -108,45 +179,18 @@
       "architecture": "5-agent LangGraph pipeline: Policy Detector → FHIR Updater → Claims Validator → Approval Router → Voice Agent",
       "color": "#00d4ff",
       "image": "/static/assets/images/fhirflow.webp",
-      "playground": "fhirflow"
-    },
-    {
-      "id": "pr-reviewer",
-      "title": "PR Reviewer Agent",
-      "subtitle": "Autonomous PR Review & CI/CD Deployment Agent",
-      "year": 2026,
-      "category": "Agentic AI",
-      "tags": [
-        "Agentic AI",
-        "GitHub App",
-        "LangGraph",
-        "FastAPI",
-        "Docker",
-        "CI/CD"
-      ],
-      "description": "An autonomous AI agent designed to streamline development workflows by acting as a virtual team member on GitHub. It automatically intercepts pull requests, reviews code diffs for bugs, architectural design violations, and styling rules, runs test suites, generates code patches, and automatically redeploys CI/CD pipelines.",
-      "impact": "Reviews pull requests, runs automated test suites, and auto-deploys CI/CD pipelines with bug patches",
-      "tech_stack": [
-        "LangGraph",
-        "GitHub App Webhooks",
-        "FastAPI",
-        "Docker",
-        "Pytest",
-        "GitHub Actions"
-      ],
-      "github": "https://github.com/gowtham-dd/PR-Reviewer-Agent",
-      "demo": "https://github.com/apps/pullrequest-reviwer",
-      "featured": false,
-      "color": "#00d4ff",
-      "image": "/static/assets/images/pr_reviewer.webp",
-      "playground": "pr-reviewer"
+      "playground": "fhirflow",
+      "mission": 2,
+      "problem": "Insurance claims get rejected against outdated payer policies, and fixing them is manual, slow and stressful for patients.",
+      "approach": "Five LangGraph agents split the work: one watches policy changes, one updates the patient's FHIR record, one validates the claim, one routes it for EDI 837 submission — and a voice agent calls the patient when a claim is rejected.",
+      "result": "Claims flow end-to-end, from patient visit to payer payment, with a human only where it matters."
     },
     {
       "id": "neoverse",
-      "title": "NEXUS AI / NeoVerse",
+      "title": "NeoVerse",
       "subtitle": "Drug Trafficking Detection Multi-Agent System",
       "year": 2025,
-      "category": "Generative AI",
+      "category": "Agentic AI",
       "tags": [
         "LLaMA 3",
         "NLP",
@@ -170,12 +214,17 @@
       "featured": true,
       "color": "#a855f7",
       "image": "/static/assets/images/neoverse.webp",
-      "playground": "neoverse"
+      "playground": "neoverse",
+      "mission": 4,
+      "problem": "Drug trafficking hides in plain sight across Telegram, Reddit and Instagram — far more content than any team can monitor.",
+      "approach": "Monitoring agents ingest posts in real time; LLaMA 3 and NLP classify drug-related content, and HDBSCAN clustering surfaces the networks behind it.",
+      "result": "Cross-platform detection at scale — and a Best Paper award at ICAITICA 2026.",
+      "architecture": "Telegram · Reddit · Instagram → Ingest agents → LLaMA 3 classifier → HDBSCAN clustering → Network alerts"
     },
     {
       "id": "nvdnlp",
-      "title": "CVEE / NVDNLP",
-      "subtitle": "Autonomous Vulnerability Enforcement Agent",
+      "title": "NVDNLP",
+      "subtitle": "Autonomous Vulnerability Remediation Agent",
       "year": 2025,
       "category": "NLP + Security",
       "tags": [
@@ -198,7 +247,7 @@
       ],
       "github": "https://github.com/gowtham-dd/NVDNLP",
       "demo": null,
-      "featured": true,
+      "featured": false,
       "color": "#ff6b35",
       "image": "/static/assets/images/nvdnlp.webp",
       "playground": "nvdnlp"
@@ -290,34 +339,6 @@
       "playground": "polyps"
     },
     {
-      "id": "literate-spork",
-      "title": "Literate Spork",
-      "subtitle": "Open-Source GitHub Learning Community",
-      "year": 2024,
-      "category": "Community",
-      "tags": [
-        "Open Source",
-        "Education",
-        "GitHub",
-        "Data Science",
-        "GenAI"
-      ],
-      "description": "A GitHub-based learning community that mentors 50+ students through 20+ hands-on projects in Data Science and Generative AI, fostering real-world skills through open-source, project-driven learning.",
-      "impact": "50+ students mentored · 20+ hands-on projects · 4 stars on GitHub",
-      "tech_stack": [
-        "GitHub",
-        "Python",
-        "Jupyter",
-        "Open Source"
-      ],
-      "github": "https://github.com/gowtham-dd/literate-spork",
-      "demo": null,
-      "featured": false,
-      "color": "#06b6d4",
-      "image": "/static/assets/images/spork.webp",
-      "playground": "spork"
-    },
-    {
       "id": "dnaseq-mlops",
       "title": "DNASeq MLOps",
       "subtitle": "DNA Sequence Classification Pipeline",
@@ -403,6 +424,42 @@
       "color": "#8b5cf6",
       "image": "/static/assets/images/codecure.webp",
       "playground": "codecure"
+    },
+    {
+      "id": "gramai",
+      "title": "GramAI",
+      "subtitle": "Drone-Based Spatial Intelligence for Rural Taxation",
+      "year": 2026,
+      "category": "Computer Vision",
+      "tags": [
+        "UNet++",
+        "Segmentation",
+        "GIS",
+        "Mapbox",
+        "LLaMA"
+      ],
+      "description": "An AI spatial-intelligence platform for rural governance. UNet++ segmentation extracts building footprints, roads and waterbodies from drone orthophotos, a Mapbox WebGIS dashboard surfaces compliance violations and tax leakage, and an LLM compiles one-click audit reports.",
+      "impact": "Automates rural property mapping and municipal tax audits from drone imagery",
+      "tech_stack": [
+        "UNet++",
+        "PyTorch",
+        "FastAPI",
+        "Next.js",
+        "Mapbox",
+        "LLaMA",
+        "SQLite"
+      ],
+      "github": "https://github.com/gowtham-dd/DroneBasedTaxation",
+      "demo": null,
+      "featured": true,
+      "architecture": "Orthophoto Tiles → UNet++ Segmentation → Geo Analytics → Compliance Engine → LLM Audit Report",
+      "color": "#0d9488",
+      "image": "/static/assets/images/gramai.webp",
+      "playground": null,
+      "mission": 5,
+      "problem": "Rural property surveys and tax audits are done by hand — slow, quickly out of date, and unregistered buildings slip through, leaking municipal revenue.",
+      "approach": "Drone orthophotos go through a UNet++ segmentation model that extracts building footprints, roads and waterbodies. A geospatial engine cross-checks them against registry records on a Mapbox dashboard, and Llama writes the compliance and tax-leakage audit.",
+      "result": "Village-scale property mapping and one-click PDF audit reports for rural governance."
     }
   ],
   "hackathons": [
@@ -413,7 +470,6 @@
       "project": "17-Agent Healthcare Claim Orchestration",
       "description": "Built a 17-agent orchestration system for hospitals that reduces patient wait time and panic in medical claims while reducing hospital claim rejection rates by 35%.",
       "year": 2026,
-      "icon": "🏆",
       "coverImage": "/static/assets/images/hacknext26_cover.jpg",
       "certificateImage": "/static/assets/images/hacknext26_proof.jpg",
       "image": "/static/assets/images/hacknext26_cover.jpg"
@@ -425,8 +481,8 @@
       "project": "Drug Trafficking Detection Agent",
       "description": "Presented research on an AI agent detecting drug trafficking activities on Telegram and Reddit platforms.",
       "year": 2026,
-      "icon": "📄",
-      "image": "/static/assets/images/best_paper_proof.jpg"
+      "image": "/static/assets/images/best_paper_proof.jpg",
+      "project_id": "neoverse"
     },
     {
       "id": "chessskasc26",
@@ -435,8 +491,8 @@
       "project": "Chess Championship",
       "description": "Secured the first place and gold medal in the chess tournament representing Yaayu house at Sri Krishna Arts and Science College.",
       "year": 2026,
-      "icon": "🥇",
-      "image": "/static/assets/images/chess_gold_proof.jpg"
+      "image": "/static/assets/images/chess_gold_proof.jpg",
+      "hidden": true
     },
     {
       "id": "hackappsters26",
@@ -445,7 +501,6 @@
       "project": "Chest Radiogram Disease Classifier",
       "description": "Built a deep learning-based medical imaging model to classify 10+ chest diseases from radiograms with high accuracy.",
       "year": 2026,
-      "icon": "🥈",
       "image": "/static/assets/images/hackappsters_proof.jpg"
     },
     {
@@ -455,7 +510,7 @@
       "project": "Event Management Agent",
       "description": "Developed a single intelligent agent capable of managing end-to-end event workflows including scheduling, coordination, and automation.",
       "year": 2026,
-      "icon": "🥉"
+      "coverImage": "/static/assets/images/hackvision_cover.webp"
     },
     {
       "id": "neoverse26",
@@ -464,8 +519,8 @@
       "project": "Illegal Trade Detection Agent",
       "description": "Designed an AI agent to detect illegal activities like drug and human trafficking on semi-anonymous platforms such as Telegram and Reddit.",
       "year": 2026,
-      "icon": "🕵️",
-      "image": "/static/assets/images/neoverse_proof.png"
+      "image": "/static/assets/images/neoverse_proof.png",
+      "project_id": "neoverse"
     },
     {
       "id": "datathon26",
@@ -474,8 +529,8 @@
       "project": "FHIRFlow Multi-Agent System",
       "description": "Built a multi-agent healthcare system that validates and corrects FHIR claims by comparing them with updated policies.",
       "year": 2026,
-      "icon": "🤖",
-      "image": "/static/assets/images/datathon_cit_proof.jpg"
+      "image": "/static/assets/images/datathon_cit_proof.jpg",
+      "project_id": "fhirflow"
     },
     {
       "id": "kaggleplayground",
@@ -484,7 +539,6 @@
       "project": "Machine Learning Competitions",
       "description": "Achieved Top 100 rank twice and Top 50 once in Kaggle Playground Series by building high-performance machine learning models.",
       "year": 2026,
-      "icon": "📊",
       "image": "/static/assets/images/kaggle_playground_proof.jpg"
     },
     {
@@ -494,7 +548,8 @@
       "project": "NVDNLP Vulnerability Agent",
       "description": "Built an autonomous agent that fetches vulnerabilities from NVD and applies backend fixes seamlessly without disrupting users.",
       "year": 2026,
-      "icon": "🚀"
+      "project_id": "nvdnlp",
+      "coverImage": "/static/assets/images/techsprint_cover.webp"
     },
     {
       "id": "snstech24",
@@ -503,7 +558,6 @@
       "project": "EV Charging Booking App",
       "description": "Developed a complete EV charging slot booking application within 24 hours during the hackathon.",
       "year": 2024,
-      "icon": "⚡",
       "image": "/static/assets/images/sns_tech_hack_proof.jpg"
     },
     {
@@ -513,7 +567,6 @@
       "project": "SocioMedico App",
       "description": "AI-based hospital app that connects doctors and patients with intelligent diagnosis and real-time clinical support.",
       "year": 2024,
-      "icon": "🏆",
       "image": "/static/assets/images/techhack_proof.jpg"
     }
   ],
@@ -530,8 +583,7 @@
         "Designed LangGraph multi-agent systems, reducing average LLM system latency by 32% and compute cost by 20%.",
         "Engineered FastAPI backend serving up to 5,000+ daily production API requests with a 99.9% uptime rate.",
         "Optimized semantic recall query paths in AWS S3 Vectors , improving search precision by 45%."
-      ],
-      "icon": "🤖"
+      ]
     },
     {
       "id": "ai-intern-pixelcognitix",
@@ -545,8 +597,7 @@
         "Built automated ingest, parse, and classification scripts using n8n + Python, saving 15+ operational hours per week.",
         "Ingested and normalized over 2.5 million rows of semi-anonymous web data to train local analytical networks.",
         "Enhanced local threat classifier performance by 18% through targeted fine-tuning and system prompt engineering."
-      ],
-      "icon": "⚙️"
+      ]
     },
     {
       "id": "app-ai-intern-alesa",
@@ -560,8 +611,7 @@
         "Developed and scaled backend APIs for 2 flagship applications (Noulez & SnagNinja) serving thousands of users.",
         "Optimized SQL indexing and database queries, achieving a 40% reduction in database read response times.",
         "Integrated push notifications and localized scheduling loops that increased daily active users (DAUs) by 22%."
-      ],
-      "icon": "🌍"
+      ]
     },
     {
       "id": "app-ai-intern-pyroguards",
@@ -575,8 +625,7 @@
         "Engineered an XGBoost/Scikit-learn URL classifier achieving 98.4% accuracy in detecting phishing vectors.",
         "Curated and normalized a balanced training set of 1.2 million URL signatures to eliminate database bias.",
         "Containerized security model using FastAPI and Docker, achieving a 95ms median response time on system endpoints."
-      ],
-      "icon": "🔐"
+      ]
     },
     {
       "id": "gdgoc",
@@ -590,8 +639,7 @@
         "Led a technical community of 200+ members, conducting 15+ hands-on bootcamps on Deep Learning and MLOps.",
         "Mentored 10+ student coding teams, resulting in 3 first-place wins at regional and local college hackathons.",
         "Published 3 comprehensive open-source ML roadmap repositories, gaining 100+ combined student stars on GitHub."
-      ],
-      "icon": "🧠"
+      ]
     },
     {
       "id": "gdgocap",
@@ -605,8 +653,7 @@
         "Conducted Flutter bootcamps for 150+ students, resulting in 25+ student-published cross-platform apps.",
         "Spearheaded collaborative coding seminars, onboarding 120+ student developers to Git and collaborative workflows.",
         "Architected standard MVVM skeleton codes for chapter projects, ensuring 100% adherence to clean code guidelines."
-      ],
-      "icon": "🧠"
+      ]
     },
     {
       "id": "literate-spork-founder",
@@ -619,8 +666,7 @@
         "Founded a GitHub collaborative workspace, mentoring 50+ students in building and packaging predictive systems.",
         "Curated and maintained 20+ open-source project repositories covering NLP, computer vision, and agentic AI.",
         "Conducted 40+ formal peer code reviews, improving student pull request optimization rates by 25%."
-      ],
-      "icon": "🚀"
+      ]
     }
   ],
   "education": [

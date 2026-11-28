@@ -1,84 +1,71 @@
 # Gowtham D — AI Engineer Portfolio
 
-A production-grade, modular portfolio built with **Next.js (App Router) + React + CSS**, featuring:
-- 📊 JSON-driven content (add projects by editing `data/portfolio.json`)
-- 🎨 Dark AI aesthetic with custom glowing cursor, typewriter, interactive lab playgrounds, animated cards
-- ⚡ 100% Next.js App Router architecture ready for **Vercel** deployment
+A light, story-driven portfolio built with **Next.js (App Router) + React + plain CSS**:
+- 🤖 A drone-bot **guide agent** flies freely across the page on a curved path (with a trail), lands beside each chapter, scans it with a beam and narrates it with a live "tool-call" trace
+- 💻 Mission frames that *open* like a laptop lid when the agent arrives, then split into floating 3D layers as you scroll
+- 🪟 Scroll parallax everywhere: layered hero, drifting chapter numerals, a three-column certificate wall, self-drawing circuit dividers
+- 🌐 Interactive 3D neural-network hero (canvas, zero 3D dependencies) with mouse parallax
+- 🧭 One scroll story — Origin → four Missions (problem · approach · result) → Field work → Awards → Toolkit → Contact
+- 🧪 Project modals with interactive lab playgrounds
+- 📊 JSON-driven content — everything lives in `data/portfolio.json`
 
 ---
 
 ## Project Structure
 
 ```
-gowtham-portfolio/
+AI_Portfolio/
 ├── app/
-│   ├── layout.js              # Root Layout (Nav, Footer, Global CSS, Custom Cursor)
-│   ├── page.js                # Homepage (Hero, Featured Projects, Hackathons)
-│   ├── projects/
-│   │   └── page.js            # Projects page & showcase
-│   ├── about/
-│   │   └── page.js            # About, skills matrix, experience, timeline
-│   ├── contact/
-│   │   └── page.js            # Contact form & social links
-│   └── api/
-│       ├── portfolio/route.js # GET /api/portfolio
-│       ├── projects/route.js  # GET /api/projects
-│       └── github/
-│           ├── stats/route.js # GET /api/github/stats
-│           └── repos/route.js # GET /api/github/repos
+│   ├── layout.js              # Root layout (fonts, nav, footer, scroll-reveal observer)
+│   ├── page.js                # Story home — every chapter has data-say / data-trace for the guide
+│   ├── projects/page.js       # Work archive (all projects, filterable)
+│   ├── contact/page.js        # Contact channels & mailto form
+│   ├── not-found.js           # Branded 404
+│   ├── icon.svg               # Favicon (bot-face mark)
+│   ├── globals.css            # Design system (tokens, base components)
+│   ├── story.css              # Story chapters, missions, guide agent + bot animations
+│   ├── fx.css                 # Parallax, 3D stages, flight trail, certificate wall, circuits
+│   └── api/                   # JSON endpoints
 ├── components/
-│   ├── Nav.js                 # Header navigation & theme toggle
-│   ├── Footer.js              # Site footer
-│   ├── Cursor.js              # Custom glowing mouse cursor & ring
-│   ├── SkillsGrid.js          # Technical Arsenal skills & tech brand logos
-│   ├── CertificateModal.js    # Hackathons & awards certificate proof viewer
-│   └── ProjectModal.js        # Interactive lab playground & project details modal
-├── data/
-│   └── portfolio.json         # ← SINGLE SOURCE OF TRUTH for all content
-├── public/
-│   └── static/assets/images/  # Image assets
-├── package.json               # Next.js scripts & dependencies
-├── next.config.js             # Next.js configuration
-├── jsconfig.json             # Path aliases (@/*)
-└── vercel.json                # Vercel framework configuration
+│   ├── Guide.js               # Guide: free flight (desktop) / docked (mobile), narration, scan beam
+│   ├── ScrollFX.js            # One rAF loop: sets --p on [data-fx] and parallax on [data-speed]
+│   ├── GuideBot.js            # The drone-bot character (SVG, moods: idle / fly / talk / scan)
+│   ├── Icons.js               # Line-icon set (no emojis anywhere)
+│   ├── Logo.js                # Bot-face mark + wordmark
+│   ├── NeuralSphere.js        # Interactive 3D canvas globe
+│   ├── Toolkit.js             # Grouped skills with logos
+│   ├── ProjectCard.js         # Project card + fallback cover
+│   ├── ProjectModal.js        # Project modal + lab playgrounds
+│   ├── CertificateModal.js · Tilt.js · Counter.js · RevealObserver.js · Nav.js · Footer.js
+├── data/portfolio.json        # ← SINGLE SOURCE OF TRUTH
+└── public/static/assets/images/
 ```
+
+### Editing the story
+- **Missions** are projects with `"mission": 1-4` plus `problem`, `approach`, `result` and an `architecture` string (steps separated by `→`).
+- **Awards** with a `project_id` are pinned to that project's mission; the rest appear under *Awards & recognition*. `"hidden": true` hides one.
+- **The guide's lines** are the `data-say` / `data-trace` attributes on each chapter in `app/page.js`; `data-target` is what it flies to and `data-wp` (`l`, `r`, `tl`, `tr`) is which side it lands on.
+- **Award images:** cards use `coverImage` (or `image`) as the thumbnail; clicking opens `certificateImage` (or `image`).
 
 ---
 
 ## Quick Start
 
-### Local Development
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
 
-1. Clone the repository and install dependencies:
-   ```bash
-   npm install
-   ```
-
-2. Start the Next.js development server:
-   ```bash
-   npm run dev
-   ```
-
-3. Open your browser and visit:
-   👉 **http://localhost:3000**
+> **Tip:** don't run `npm run build` while `npm run dev` is running — both write to `.next` and the dev
+> server will crash with `Cannot find module './NNN.js'`. To test a production build alongside dev, use a
+> separate output folder: `NEXT_DIST_DIR=.next-verify npm run build`.
+> If the dev server ever shows that error, stop it, delete the `.next` folder and start it again.
 
 ---
 
-## Deploy to Vercel
+## Adding New Projects
 
-1. Push your repository to GitHub:
-   ```bash
-   git add .
-   git commit -m "Migrated portfolio to Next.js App Router"
-   git push origin main
-   ```
-2. Vercel automatically detects Next.js, executes `npm run build`, and deploys your site seamlessly!
-
----
-
-## Adding New Projects / Hackathons / Experience
-
-**All content lives in `data/portfolio.json`.** Simply add a new object to the right array:
+**All content lives in `data/portfolio.json`.** Add an object to `projects`:
 
 ```json
 {
@@ -87,16 +74,21 @@ gowtham-portfolio/
   "subtitle": "What it does in one line",
   "year": 2026,
   "category": "Agentic AI",
-  "tags": ["LangGraph", "Next.js", "FastAPI"],
+  "tags": ["LangGraph", "FastAPI"],
   "description": "Full description here...",
   "impact": "What problem it solves",
   "tech_stack": ["Python", "Next.js"],
+  "architecture": "Step A → Step B → Step C",
   "github": "https://github.com/gowtham-dd/my-project",
   "demo": null,
-  "featured": true,
-  "color": "#00d4ff"
+  "image": "/static/assets/images/my-project.webp"
 }
 ```
+
+- `architecture` (steps separated by `→`) renders as a pipeline.
+- No `image`? A gradient cover is generated from `category` and `title`.
+- Categories: `Agentic AI`, `Generative AI`, `Computer Vision`, `NLP + Security`, `ML & DL`.
+- Only set `demo` to a URL that is live — a dead demo link hurts more than none.
 
 ---
 
@@ -104,10 +96,6 @@ gowtham-portfolio/
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/` | Homepage |
-| GET | `/projects` | Projects page |
-| GET | `/about` | About page |
-| GET | `/contact` | Contact page |
 | GET | `/api/portfolio` | Full portfolio JSON |
 | GET | `/api/projects` | All projects |
 | GET | `/api/projects/[id]` | Single project |
@@ -122,6 +110,7 @@ gowtham-portfolio/
 
 | Layer | Tech |
 |-------|------|
-| Framework | Next.js (App Router) + React |
-| Styling | Vanilla CSS Design System + Glassmorphism |
+| Framework | Next.js 14 (App Router) + React 18 |
+| Styling | Plain CSS design system (Inter, Inter Tight, Instrument Serif, JetBrains Mono) |
+| 3D / motion | Canvas 2D + CSS transforms — no extra libraries |
 | Hosting | Vercel |

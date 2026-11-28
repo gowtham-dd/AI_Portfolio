@@ -1,63 +1,32 @@
 'use client';
+import { useEffect } from 'react';
+import Icon from '@/components/Icons';
 
 export default function CertificateModal({ certificate, onClose }) {
-  if (!certificate) return null;
+  useEffect(() => {
+    if (!certificate) return;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [certificate, onClose]);
 
+  if (!certificate) return null;
   const { image, title } = certificate;
 
   return (
-    <div
-      className="project-modal-backdrop active"
-      onClick={(e) => {
-        if (e.target.classList.contains('project-modal-backdrop')) onClose();
-      }}
-    >
-      <div
-        className="project-modal-container"
-        tabIndex={0}
-        style={{
-          gridTemplateColumns: '1fr',
-          maxWidth: '800px',
-          maxHeight: '85vh',
-          borderColor: 'var(--border-glow)',
-          outline: 'none',
-          position: 'relative'
-        }}
-      >
-        <button
-          className="project-modal-close-btn"
-          onClick={onClose}
-          aria-label="Close modal"
-          style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 10 }}
-        >
-          ×
+    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="modal cert-modal">
+        <button className="modal-close" onClick={onClose} aria-label="Close">
+          <Icon name="close" size={18} />
         </button>
-
-        <div className="project-modal-main" style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 800, textAlign: 'center', color: 'var(--text)', marginTop: '8px' }}>
-            {title}
-          </h2>
-          <div
-            style={{
-              width: '100%',
-              maxHeight: '65vh',
-              borderRadius: 'var(--radius-sm)',
-              overflowY: 'auto',
-              overflowX: 'hidden',
-              border: '1px solid var(--border)',
-              background: '#050810',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '8px'
-            }}
-          >
-            <img src={image} alt={`${title} Proof`} style={{ maxWidth: '100%', maxHeight: '60vh', objectFit: 'contain', borderRadius: '4px' }} />
-          </div>
+        <span className="tag chip-accent">
+          <Icon name="medal" size={13} /> Certificate
+        </span>
+        <h3>{title}</h3>
+        <div className="cert-frame">
+          <img src={image} alt={`${title} certificate`} />
         </div>
       </div>
     </div>
   );
 }
-
-

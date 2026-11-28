@@ -1,18 +1,26 @@
+import { LogoMark } from '@/components/Logo';
+import Icon, { GitHubMark } from '@/components/Icons';
+import portfolioData from '@/data/portfolio.json';
+
 export default function Footer() {
+  const { socials, email } = portfolioData.personal;
   return (
-    <footer>
-      <div className="copy">© 2026 Gowtham D. Built with Next.js</div>
-      <div className="footer-links">
-        <a href="https://github.com/gowtham-dd" target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>
-        <a href="https://www.linkedin.com/in/gowtham-duraipandi" target="_blank" rel="noopener noreferrer">
-          LinkedIn
-        </a>
-        <a href="https://www.kaggle.com/gowthamdd" target="_blank" rel="noopener noreferrer">
-          Kaggle
-        </a>
-        <a href="mailto:gowthamd997@gmail.com">Email</a>
+    <footer className="footer">
+      <div className="container footer-row">
+        <span className="footer-brand">
+          <LogoMark size={26} /> © {new Date().getFullYear()} Gowtham D
+        </span>
+        <div className="footer-links">
+          <a href={socials.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <GitHubMark size={17} />
+          </a>
+          <a href={socials.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <Icon name="linkedin" size={18} />
+          </a>
+          <a href={`mailto:${email}`} aria-label="Email">
+            <Icon name="mail" size={18} />
+          </a>
+        </div>
       </div>
     </footer>
   );
