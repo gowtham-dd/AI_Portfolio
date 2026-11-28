@@ -3,16 +3,15 @@ import { useEffect, useRef } from 'react';
 
 /**
  * Light-theme, background-free 3D Image-to-Image Particle Transformer.
- * Loads the 3 real 3D studio renders (VR Glasses -> Audio Waves -> Neural Brain),
- * samples ~2,000 colored 3D points from each image, and continuously rotates +
- * transforms the particles from one image into the next as the user scrolls.
- * When settled on a section, blends into the crisp full-res 3D image.
+ * Loads transparent 3D PNG cutouts (VR Glasses -> Audio Waves -> Neural Brain),
+ * samples ~1,800 colored 3D points from each object's alpha silhouette,
+ * and smoothly rotates + transforms them in 3D space as the user scrolls.
  */
 
 const MODULES = [
-  { id: 'vision', num: '01', label: 'Vision', src: '/static/assets/images/module_vr.jpg' },
-  { id: 'voice', num: '02', label: 'Voice', src: '/static/assets/images/module_voice.jpg' },
-  { id: 'brain', num: '03', label: 'Brain', src: '/static/assets/images/module_brain.jpg' },
+  { id: 'vision', num: '01', label: 'Vision', src: '/static/assets/images/module_vr.png' },
+  { id: 'voice', num: '02', label: 'Voice', src: '/static/assets/images/module_voice.png' },
+  { id: 'brain', num: '03', label: 'Brain', src: '/static/assets/images/module_brain.png' },
 ];
 
 const PARTICLE_COUNT = 1800;
@@ -33,21 +32,19 @@ function sampleImageParticles(img, count = PARTICLE_COUNT) {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const idx = (y * size + x) * 4;
+      const a = data[idx + 3];
+      if (a < 45) continue; // Only sample actual 3D object pixels
       const r = data[idx];
       const g = data[idx + 1];
       const b = data[idx + 2];
-      // Skip near-white background pixels (#f7f7f4)
-      if (r > 232 && g > 232 && b > 228) continue;
       const nx = (x / size) * 2 - 1;
       const ny = (y / size) * 2 - 1;
-      // Subtle spherical depth estimation for 3D rotation
       const dist = Math.hypot(nx, ny);
-      const nz = Math.max(-0.4, (1 - dist) * 0.45) * (Math.sin(nx * 3.1) * 0.35 + 0.65);
+      const nz = Math.max(-0.35, (1 - dist) * 0.42) * (Math.sin(nx * 3.1) * 0.35 + 0.65);
       candidates.push({ x: nx, y: ny, z: nz, r, g, b });
     }
   }
 
-  // Fallback if image had very few non-white pixels
   if (!candidates.length) {
     return Array.from({ length: count }, (_, i) => ({
       x: Math.cos(i) * 0.4,
@@ -56,17 +53,16 @@ function sampleImageParticles(img, count = PARTICLE_COUNT) {
       r: 79,
       g: 70,
       b: 229,
+      seed: i / count,
     }));
   }
 
-  // Deterministic stride sampling sorted spatially so morph paths stay coherent
   const pts = [];
   const step = candidates.length / count;
   for (let i = 0; i < count; i++) {
     const c = candidates[Math.min(candidates.length - 1, Math.floor(i * step))];
     pts.push({
       ...c,
-      // Per-particle swirl phase for organic 3D vortex transformation
       seed: ((i * 2654435761) % 1000) / 1000,
     });
   }
@@ -107,7 +103,6 @@ export default function WorkMorph({
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    // Load all 3 images and extract 3D particle clouds
     const loadedImgs = [null, null, null];
     const clouds = [null, null, null];
 
@@ -148,41 +143,36 @@ export default function WorkMorph({
 
       const cxp = w * 0.5;
       const cyp = h * 0.5;
-      const scale = Math.min(w, h) * 0.45;
+      const scale = Math.min(w, h) * 0.46;
 
-      // Determine segment: 0->1 (VR to Voice) or 1->2 (Voice to Brain)
       const seg = morph < 1 ? 0 : 1;
       const rawT = morph < 1 ? morph : morph - 1;
       const k = smoothstep(clamp(rawT, 0, 1));
 
-      // How much we are mid-transformation (0 at rest, 1 at midpoint 0.5)
       const midBurst = Math.sin(k * Math.PI);
       const crispAlpha = Math.pow(1 - midBurst, 2.2);
 
-      // Draw crisp full-res image when settled (blended into #f7f7f4 via multiply)
+      // Draw crisp transparent PNG directly on canvas (zero background box)
       const nearestIdx = Math.round(morph);
       const activeImg = loadedImgs[nearestIdx];
       if (activeImg && crispAlpha > 0.04) {
         ctx.save();
         ctx.globalAlpha = crispAlpha;
-        ctx.globalCompositeOperation = 'multiply';
-        const imgSize = Math.min(w, h) * 0.9;
+        const imgSize = Math.min(w, h) * 0.92;
         const px = cxp - imgSize * 0.5 + mx * 10;
         const py = cyp - imgSize * 0.5 + my * 8;
         ctx.drawImage(activeImg, px, py, imgSize, imgSize);
         ctx.restore();
       }
 
-      // Draw 3D transforming particle field during scroll transitions
+      // Draw smooth 3D transforming particles during scroll transitions
       const cloudA = clouds[seg];
       const cloudB = clouds[seg + 1];
       if (!cloudA || !cloudB) return;
 
-      // Particle visibility: faint subtle shimmer at rest, full vibrant 3D swarm during morph
-      const swarmAlpha = reduce ? 0 : clamp(0.12 + midBurst * 0.95, 0, 1);
+      const swarmAlpha = reduce ? 0 : clamp(midBurst * 0.95, 0, 1);
       if (swarmAlpha <= 0.02) return;
 
-      // 3D rotation angle peaks during transformation + pointer parallax
       const rotY = mx * 0.25 + (k * Math.PI * 0.55) * (seg === 0 ? 1 : -1) * midBurst;
       const rotX = -my * 0.18 + midBurst * 0.22;
       const cy = Math.cos(rotY), sy = Math.sin(rotY);
@@ -193,14 +183,12 @@ export default function WorkMorph({
         const a = cloudA[i];
         const b = cloudB[i];
 
-        // Vortex arc displacement in 3D space mid-transition
         const ang = a.seed * Math.PI * 2 + k * 2.6;
-        const swirl = midBurst * (0.24 + a.seed * 0.28);
+        const swirl = midBurst * (0.22 + a.seed * 0.25);
         let x = lerp(a.x, b.x, k) + Math.cos(ang) * swirl;
         let y = lerp(a.y, b.y, k) + Math.sin(ang) * swirl * 0.6;
         let z = lerp(a.z, b.z, k) + Math.sin(ang + 1.2) * swirl;
 
-        // 3D rotate
         const x1 = x * cy - z * sy;
         const z1 = x * sy + z * cy;
         const y2 = y * cx - z1 * sx;
@@ -214,10 +202,12 @@ export default function WorkMorph({
         const r = Math.round(lerp(a.r, b.r, k));
         const g = Math.round(lerp(a.g, b.g, k));
         const bCol = Math.round(lerp(a.b, b.b, k));
-        const rad = (1.35 + midBurst * 1.1) * s;
+        const rad = (1.1 + midBurst * 0.9) * s;
 
         ctx.fillStyle = `rgba(${r}, ${g}, ${bCol}, ${swarmAlpha.toFixed(3)})`;
-        ctx.fillRect(px - rad * 0.5, py - rad * 0.5, rad, rad);
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
       }
     };
 
@@ -232,7 +222,6 @@ export default function WorkMorph({
 
   return (
     <div className="wm-wrap">
-      {/* Background-free drifting chapter numeral */}
       <span
         className="wm-ghost"
         aria-hidden="true"
@@ -241,7 +230,6 @@ export default function WorkMorph({
         {activeNum}
       </span>
 
-      {/* Background-free 3D Image-to-Image Particle Morph Stage */}
       <div className="wm-stage">
         <canvas
           ref={canvasRef}
@@ -251,7 +239,6 @@ export default function WorkMorph({
         />
       </div>
 
-      {/* Minimal switcher + sound toggle */}
       <div className="wc-bar">
         <div className="wp-nav" role="tablist" aria-label="Project categories">
           {MODULES.map((m) => (
