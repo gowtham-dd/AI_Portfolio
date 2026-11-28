@@ -1,13 +1,12 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import morphShapes from '@/data/morph_shapes.json';
 
 /**
  * Light-theme, background-free 3D Neural Network Morph for the Work (/projects) page.
- * Everything is rendered as a unified 3D Neural Network (exact same colors & style as NeuralSphere):
- *   01 Vision : Exact 3D VR Glasses silhouette as a neural network (rotates slowly on scroll)
+ * All three stages share the exact NeuralSphere palette (#1e1b4b, #7c3aed, #4f46e5, #6366f1):
+ *   01 Vision : Crisp 3D VR Glasses neural topology (rotates slowly on scroll)
  *   02 Voice  : Morphs through swirling neural dots into live animated 3D Audio Waves
- *   03 Brain  : Morphs through swirling neural dots into the exact 3D Brain silhouette
+ *   03 Brain  : Morphs through swirling neural dots into a crisp dual-hemisphere 3D Brain
  */
 
 const MODULES = [
@@ -16,7 +15,7 @@ const MODULES = [
   { id: 'brain', num: '03', label: 'Brain' },
 ];
 
-const N = morphShapes.vr.length; // 210 nodes
+const N = 210;
 const RIBBONS = 5;
 const SEGS = N / RIBBONS; // 42 nodes per wave ribbon
 
@@ -25,48 +24,211 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (t) => {
   const c = clamp(t, 0, 1);
   return c * c * (3 - 2 * c);
-};
-
-function buildEdges(pts, maxD = 0.28) {
-  const edges = [];
-  const adj = pts.map(() => []);
-  for (let i = 0; i < pts.length; i++) {
-    for (let j = i + 1; j < pts.length; j++) {
-      const dx = pts[i][0] - pts[j][0];
-      const dy = pts[i][1] - pts[j][1];
-      const dz = pts[i][2] - pts[j][2];
-      if (dx * dx + dy * dy + dz * dz < maxD * maxD) {
-        adj[i].push(edges.length);
-        adj[j].push(edges.length);
-        edges.push([i, j]);
-      }
-    }
-  }
-  return { edges, adj };
 }
 
-function buildWaveEdges() {
+function makeGraph() {
   const edges = [];
   const adj = Array.from({ length: N }, () => []);
+  const link = (a, b) => {
+    if (a === b || a < 0 || b < 0 || a >= N || b >= N) return;
+    adj[a].push(edges.length);
+    adj[b].push(edges.length);
+    edges.push([a, b]);
+  };
+  return { edges, adj, link };
+}
+
+/** 1. Crisp 3D VR Glasses Neural Topology (exact 210 nodes) */
+function buildVR() {
+  const pts = [];
+  const g = makeGraph();
+
+  const visorPt = (u, v, zOff = 0) => {
+    const x = u * 0.84;
+    const bridge = v > 0 ? Math.exp(-u * u * 16) * 0.14 : 0;
+    const y = v * 0.30 - bridge;
+    const z = 0.34 - u * u * 0.32 + zOff;
+    return [x, y, z];
+  };
+
+  // Outer visor perimeter (56 nodes: 0..55)
+  const oStart = pts.length;
+  const oCount = 56;
+  for (let i = 0; i < oCount; i++) {
+    const a = (i / oCount) * Math.PI * 2;
+    const cu = Math.cos(a), su = Math.sin(a);
+    const u = Math.sign(cu) * Math.pow(Math.abs(cu), 0.55);
+    const v = Math.sign(su) * Math.pow(Math.abs(su), 0.65);
+    pts.push(visorPt(u, v, 0));
+    g.link(oStart + i, oStart + ((i + 1) % oCount));
+  }
+
+  // Inner visor rim (40 nodes: 56..95)
+  const iStart = pts.length;
+  const iCount = 40;
+  for (let i = 0; i < iCount; i++) {
+    const a = (i / iCount) * Math.PI * 2;
+    const cu = Math.cos(a), su = Math.sin(a);
+    const u = Math.sign(cu) * Math.pow(Math.abs(cu), 0.55) * 0.84;
+    const v = Math.sign(su) * Math.pow(Math.abs(su), 0.65) * 0.72;
+    pts.push(visorPt(u, v, 0.05));
+    g.link(iStart + i, iStart + ((i + 1) % iCount));
+    if (i % 4 === 0) {
+      const oMatch = Math.round((i / iCount) * oCount) % oCount;
+      g.link(iStart + i, oStart + oMatch);
+    }
+  }
+
+  // Twin optical lenses (2 x 20 = 40 nodes: 96..135)
+  [-0.36, 0.36].forEach((lx) => {
+    const lStart = pts.length;
+    const lCount = 20;
+    for (let i = 0; i < lCount; i++) {
+      const a = (i / lCount) * Math.PI * 2;
+      const x = lx + Math.cos(a) * 0.20;
+      const y = -0.02 + Math.sin(a) * 0.15;
+      const z = 0.34 - x * x * 0.32 + 0.09;
+      pts.push([x, y, z]);
+      g.link(lStart + i, lStart + ((i + 1) % lCount));
+    }
+    // Connect lens top/bottom/sides to inner rim
+    g.link(lStart + 5, iStart + (lx < 0 ? 13 : 7));
+    g.link(lStart + 15, iStart + (lx < 0 ? 27 : 33));
+  });
+
+  // Brow bar & nose bridge neural nodes (14 nodes: 136..149)
+  const bStart = pts.length;
+  for (let i = 0; i < 14; i++) {
+    const u = ((i / 13) * 2 - 1) * 0.72;
+    pts.push(visorPt(u, -0.35, 0.06));
+    if (i > 0) g.link(bStart + i - 1, bStart + i);
+  }
+  g.link(bStart, iStart + 22);
+  g.link(bStart + 13, iStart + 38);
+
+  // Left & Right Temple Arms (2 x 30 = 60 nodes: 150..209)
+  [-1, 1].forEach((side) => {
+    const armStart = pts.length;
+    for (let rail = 0; rail < 2; rail++) {
+      const yOff = rail === 0 ? -0.14 : 0.08;
+      for (let k = 0; k < 15; k++) {
+        const t = k / 14;
+        const x = side * (0.84 + Math.sin(t * Math.PI * 0.5) * 0.06 - t * 0.10);
+        const y = yOff + (t > 0.7 ? (t - 0.7) * 0.35 : 0);
+        const z = 0.02 - t * 0.94;
+        pts.push([x, y, z]);
+        if (k > 0) g.link(armStart + rail * 15 + k - 1, armStart + rail * 15 + k);
+        if (rail === 1 && k % 3 === 0) g.link(armStart + k, armStart + 15 + k);
+      }
+    }
+    // Connect front of temple arm to outer visor edge
+    g.link(armStart, oStart + (side < 0 ? 28 : 0));
+    g.link(armStart + 15, oStart + (side < 0 ? 26 : 2));
+  });
+
+  return { pts, graph: g };
+}
+
+/** 2. Crisp Dual-Hemisphere 3D Brain Neural Topology (exact 210 nodes) */
+function buildBrain() {
+  const pts = [];
+  const g = makeGraph();
+
+  // Helper: map lobe parameter to 3D hemisphere coordinate
+  // side: -1 (left) | +1 (right)
+  const lobePt = (side, theta, radial = 1.0, yShift = 0) => {
+    // Bean/brain profile in YZ plane: elongated Z (front +z, back -z), rounded top (-y), tucked base (+y)
+    const cz = Math.cos(theta);
+    const sy = Math.sin(theta);
+    const z = cz * 0.86 * radial;
+    const tuck = sy > 0 ? Math.exp(-cz * cz * 3.5) * 0.16 : 0;
+    const y = (sy * 0.56 - tuck) * radial + yShift - 0.04;
+    // Lateral bulge away from central fissure
+    const xBase = 0.11 + (1 - sy * sy * 0.35) * 0.54 * Math.sqrt(Math.max(0.08, 1 - cz * cz * 0.55));
+    const x = side * xBase * radial;
+    return [x, y, z];
+  };
+
+  // A) Left & Right Outer Hemisphere Loops (2 x 36 = 72 nodes: 0..71)
+  const hemiStarts = [];
+  [-1, 1].forEach((side) => {
+    const start = pts.length;
+    hemiStarts.push(start);
+    const count = 36;
+    for (let i = 0; i < count; i++) {
+      const th = (i / count) * Math.PI * 2;
+      pts.push(lobePt(side, th, 1.0));
+      g.link(start + i, start + ((i + 1) % count));
+    }
+  });
+
+  // B) Inner Cortical Fold Ribbons / Gyri (2 sides x 3 ribbons x 18 nodes = 108 nodes: 72..179)
+  [-1, 1].forEach((side, sIdx) => {
+    const outerStart = hemiStarts[sIdx];
+    [
+      { r: 0.78, yOff: -0.06, phase: 0.4 },
+      { r: 0.56, yOff: -0.02, phase: 1.7 },
+      { r: 0.36, yOff: 0.04, phase: 3.1 },
+    ].forEach((fold) => {
+      const fStart = pts.length;
+      const fCount = 18;
+      for (let i = 0; i < fCount; i++) {
+        const th = (i / fCount) * Math.PI * 1.85 - Math.PI * 0.92;
+        const wiggle = Math.sin(i * 1.3 + fold.phase) * 0.055;
+        const p = lobePt(side, th, fold.r + wiggle, fold.yOff);
+        // Keep central fissure cleanly separated
+        p[0] = side * Math.max(0.11, Math.abs(p[0]) * (fold.r * 0.95 + 0.12));
+        pts.push(p);
+        if (i > 0) g.link(fStart + i - 1, fStart + i);
+        if (i % 3 === 0) {
+          const oIdx = Math.round(((th + Math.PI) / (Math.PI * 2)) * 36) % 36;
+          g.link(fStart + i, outerStart + oIdx);
+        }
+      }
+    });
+  });
+
+  // C) Corpus Callosum Bridge + Cerebellum / Stem Base (30 nodes: 180..209)
+  // Bridges left and right hemispheres cleanly along the center core
+  const cStart = pts.length;
+  for (let i = 0; i < 16; i++) {
+    const u = (i / 15) * 2 - 1;
+    const z = u * 0.52;
+    const y = -0.06 + u * u * 0.14;
+    const x = (i % 2 === 0 ? -1 : 1) * 0.11;
+    pts.push([x, y, z]);
+    if (i > 0) g.link(cStart + i - 1, cStart + i);
+    if (i % 3 === 0) {
+      g.link(cStart + i, (i % 2 === 0 ? hemiStarts[0] : hemiStarts[1]) + (i % 36));
+    }
+  }
+  // Cerebellum tuck at lower back
+  const cbStart = pts.length;
+  for (let i = 0; i < 14; i++) {
+    const u = (i / 13) * 2 - 1;
+    const x = u * 0.44;
+    const y = 0.34 + Math.cos(u * 1.4) * 0.11;
+    const z = -0.36 - (1 - u * u) * 0.22;
+    pts.push([x, y, z]);
+    if (i > 0) g.link(cbStart + i - 1, cbStart + i);
+  }
+  g.link(cbStart, hemiStarts[0] + 14);
+  g.link(cbStart + 13, hemiStarts[1] + 14);
+
+  return { pts, graph: g };
+}
+
+/** 3. 3D Harmonic Audio Waves Neural Topology (exact 210 nodes) */
+function buildWaveGraph() {
+  const g = makeGraph();
   for (let r = 0; r < RIBBONS; r++) {
     for (let s = 0; s < SEGS; s++) {
       const idx = r * SEGS + s;
-      if (s > 0) {
-        const prev = idx - 1;
-        adj[prev].push(edges.length);
-        adj[idx].push(edges.length);
-        edges.push([prev, idx]);
-      }
-      // Subtle cross-ribbon harmonic bridges every 6 nodes
-      if (r > 0 && s % 6 === 0) {
-        const up = (r - 1) * SEGS + s;
-        adj[up].push(edges.length);
-        adj[idx].push(edges.length);
-        edges.push([up, idx]);
-      }
+      if (s > 0) g.link(idx - 1, idx);
+      if (r > 0 && s % 6 === 0) g.link((r - 1) * SEGS + s, idx);
     }
   }
-  return { edges, adj };
+  return g;
 }
 
 export default function WorkMorph({
@@ -89,16 +251,13 @@ export default function WorkMorph({
     const ctx = canvas.getContext('2d');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const vrPts = morphShapes.vr;
-    const brainPts = morphShapes.brain;
+    const { pts: vrPts, graph: vrGraph } = buildVR();
+    const { pts: brainPts, graph: brainGraph } = buildBrain();
+    const waveGraph = buildWaveGraph();
+
     const seeds = Array.from({ length: N }, (_, i) => ((i * 2654435761) % 1000) / 1000);
-    const hubs = Array.from({ length: N }, (_, i) => i % 13 === 0);
+    const hubs = Array.from({ length: N }, (_, i) => i % 12 === 0);
 
-    const vrGraph = buildEdges(vrPts, 0.28);
-    const waveGraph = buildWaveEdges();
-    const brainGraph = buildEdges(brainPts, 0.30);
-
-    // Signal pulses that hop along whichever graph is currently active
     const pulses = Array.from({ length: 14 }, (_, i) => ({
       e: i * 3,
       t: Math.random(),
@@ -151,21 +310,20 @@ export default function WorkMorph({
       const cyp = h * 0.5;
       const scale = Math.min(w, h) * 0.43;
 
-      // Weights for each neural state
-      const wVR = clamp(1 - morph * 1.35, 0, 1);
+      const wVR = clamp(1 - morph * 1.4, 0, 1);
       const wWave = clamp(1 - Math.abs(morph - 1) * 1.45, 0, 1);
-      const wBrain = clamp((morph - 1.25) * 1.35, 0, 1);
+      const wBrain = clamp((morph - 1.25) * 1.4, 0, 1);
 
       const inFirstHalf = morph <= 1;
       const tHalf = smoothstep(inFirstHalf ? morph : morph - 1);
       const burst = Math.sin(tHalf * Math.PI);
 
-      // Slow 3D rotation as you scroll + pointer parallax + gentle idle life
-      const rx = 0.14 + my * 0.22 + burst * 0.18;
-      const ry = -0.24 + morph * 1.15 + mx * 0.34 + (reduce ? 0 : Math.sin(t * 0.45) * 0.12);
+      // Slow 3/4 view for VR & Brain so contours are always clear and recognizable
+      const rx = 0.22 + my * 0.20 + burst * 0.16;
+      const ry = -0.34 + morph * 0.95 + mx * 0.30 + (reduce ? 0 : Math.sin(t * 0.45) * 0.10);
       const cy = Math.cos(ry), sy = Math.sin(ry);
       const cx = Math.cos(rx), sx = Math.sin(rx);
-      const fov = 3.2;
+      const fov = 3.4;
 
       // Soft core glow matching NeuralSphere
       const g = ctx.createRadialGradient(cxp, cyp, scale * 0.1, cxp, cyp, scale * 1.15);
@@ -177,7 +335,6 @@ export default function WorkMorph({
       ctx.arc(cxp, cyp, scale * 1.15, 0, Math.PI * 2);
       ctx.fill();
 
-      // Compute morphed 3D neural nodes
       const proj = new Array(N);
       for (let i = 0; i < N; i++) {
         const rIdx = Math.floor(i / SEGS);
@@ -185,9 +342,9 @@ export default function WorkMorph({
         const u = (sIdx / (SEGS - 1)) * 2 - 1;
         const env = Math.cos(u * Math.PI * 0.48);
         const phase = reduce ? 0 : t * (3.1 + rIdx * 0.22);
-        const wx = u * 0.94;
+        const wx = u * 0.92;
         const wy = (Math.sin(u * 5.0 - phase + rIdx * 0.85) * 0.26 + Math.cos(u * 8.5 + phase * 0.7 - rIdx) * 0.08) * env;
-        const wz = ((rIdx / (RIBBONS - 1)) - 0.5) * 0.72;
+        const wz = ((rIdx / (RIBBONS - 1)) - 0.5) * 0.68;
 
         const vp = vrPts[i];
         const bp = brainPts[i];
@@ -203,7 +360,6 @@ export default function WorkMorph({
           z = lerp(wz, bp[2], tHalf);
         }
 
-        // Dot dispersion swirl mid-transition (VR -> dots -> waves -> dots -> brain)
         const ang = seeds[i] * Math.PI * 2 + morph * 2.8;
         const swirl = burst * (0.18 + seeds[i] * 0.25);
         x += Math.cos(ang) * swirl;
@@ -218,15 +374,14 @@ export default function WorkMorph({
         proj[i] = { x: cxp + x1 * scale * s, y: cyp + y2 * scale * s, z: z2, s };
       }
 
-      // Draw edges for active neural topology (same indigo palette as NeuralSphere)
       const drawEdges = (graph, weight) => {
         if (weight <= 0.03) return;
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.15;
         for (let k = 0; k < graph.edges.length; k++) {
           const [a, b] = graph.edges[k];
           const pa = proj[a], pb = proj[b];
           const depth = clamp(1 - ((pa.z + pb.z) / 2 + 1) / 2, 0, 1);
-          const alpha = (0.04 + depth * 0.24) * weight;
+          const alpha = (0.08 + depth * 0.34) * weight;
           ctx.strokeStyle = `rgba(79,70,229,${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(pa.x, pa.y);
@@ -239,15 +394,14 @@ export default function WorkMorph({
       drawEdges(waveGraph, wWave);
       drawEdges(brainGraph, wBrain);
 
-      // Draw neural nodes & violet hubs (same colors as NeuralSphere)
       for (let i = 0; i < N; i++) {
         const p = proj[i];
         if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
         const front = clamp(1 - (p.z + 1) / 2, 0, 1);
-        const r = (hubs[i] ? 2.7 : 1.55) * p.s + front * 0.55;
+        const r = (hubs[i] ? 2.6 : 1.55) * p.s + front * 0.45;
         ctx.fillStyle = hubs[i]
-          ? `rgba(124,58,237,${(0.38 + front * 0.6).toFixed(3)})`
-          : `rgba(30,27,75,${(0.18 + front * 0.58).toFixed(3)})`;
+          ? `rgba(124,58,237,${(0.4 + front * 0.58).toFixed(3)})`
+          : `rgba(30,27,75,${(0.2 + front * 0.58).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -255,12 +409,11 @@ export default function WorkMorph({
         if (hubs[i] && front > 0.48) {
           ctx.strokeStyle = `rgba(168,85,247,${((front - 0.48) * 0.62).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, r + 3.8, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
 
-      // Draw traveling neural signal pulses along whichever graph is dominant
       const activeGraph = wVR >= wWave && wVR >= wBrain ? vrGraph : wWave >= wBrain ? waveGraph : brainGraph;
       const pulseVis = Math.max(wVR, wWave, wBrain);
       if (activeGraph.edges.length && pulseVis > 0.1) {
