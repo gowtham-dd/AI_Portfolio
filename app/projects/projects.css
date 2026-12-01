@@ -56,7 +56,8 @@
 
 .wm-stage {
   position: relative;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5; /* portrait: the robot is a head-and-shoulders bust */
+  max-height: calc(100vh - 190px);
   width: 100%;
   background: transparent;
 }
