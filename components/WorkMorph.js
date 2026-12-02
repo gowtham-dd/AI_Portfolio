@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { getFrame, nearestLoaded, onFrameLoaded, prioritize } from './robotFrames';
 
 /**
  * Scroll-driven robot for the Work (/projects) page, in the sticky left column.
@@ -17,14 +18,11 @@ const MODULES = [
   { id: 'brain', num: '03', label: 'Brain' },
 ];
 
-const FRAME_COUNT = 240;
-const SRC = (i) => `/robot-seq/f${String(i + 1).padStart(4, '0')}.webp`;
 const RANGES = [
   [29, 84], // vision
   [85, 151], // voice
   [152, 239], // brain
 ];
-const LOAD_CONCURRENCY = 6;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -56,7 +54,6 @@ export default function WorkMorph({
     const ctx = canvas.getContext('2d');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const frames = new Array(FRAME_COUNT);
     let current = frameFor(spRef.current);
     let shown = -1;
     let w = 0;
@@ -77,20 +74,11 @@ export default function WorkMorph({
     ro.observe(canvas);
     window.addEventListener('resize', resize);
 
-    const nearest = (i) => {
-      if (frames[i]) return i;
-      for (let d = 1; d < FRAME_COUNT; d++) {
-        if (frames[i - d]) return i - d;
-        if (frames[i + d]) return i + d;
-      }
-      return -1;
-    };
-
     const draw = () => {
       if (w <= 0 || h <= 0) return;
-      const i = nearest(Math.round(current));
+      const i = nearestLoaded(Math.round(current));
       if (i < 0 || i === shown) return;
-      const img = frames[i];
+      const img = getFrame(i);
       shown = i;
       ctx.clearRect(0, 0, w, h);
       ctx.imageSmoothingEnabled = true;
@@ -103,32 +91,12 @@ export default function WorkMorph({
       ctx.drawImage(img, (w - dw) / 2, h - dh, dw, dh);
     };
 
-    // load in order of distance from the current frame, a few at a time
-    const order = Array.from({ length: FRAME_COUNT }, (_, i) => i).sort(
-      (a, b) => Math.abs(a - current) - Math.abs(b - current)
-    );
-    let next = 0;
-    let active = 0;
-    const loadNext = () => {
-      while (active < LOAD_CONCURRENCY && next < order.length) {
-        const i = order[next++];
-        active++;
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          frames[i] = img;
-          active--;
-          if (Math.abs(i - Math.round(current)) < 6) shown = -1;
-          loadNext();
-        };
-        img.onerror = () => {
-          active--;
-          loadNext();
-        };
-        img.src = SRC(i);
-      }
-    };
-    loadNext();
+    // frames come from the shared store (usually already loaded in the background from another page);
+    // anything still missing loads nearest-first from where the robot is now
+    prioritize(Math.round(current));
+    const off = onFrameLoaded((i) => {
+      if (Math.abs(i - Math.round(current)) < 6) shown = -1;
+    });
 
     let raf = 0;
     const tick = () => {
@@ -142,6 +110,7 @@ export default function WorkMorph({
 
     return () => {
       cancelAnimationFrame(raf);
+      off();
       ro.disconnect();
       window.removeEventListener('resize', resize);
     };

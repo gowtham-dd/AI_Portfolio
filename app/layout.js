@@ -5,6 +5,7 @@ import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import RevealObserver from '@/components/RevealObserver';
 import ScrollFX from '@/components/ScrollFX';
+import RobotPrefetch from '@/components/RobotPrefetch';
 
 export const metadata = {
   title: 'Gowtham D — AI Engineer',
@@ -35,6 +36,7 @@ export default function RootLayout({ children }) {
         <Footer />
         <RevealObserver />
         <ScrollFX />
+        <RobotPrefetch />
       </body>
     </html>
   );
